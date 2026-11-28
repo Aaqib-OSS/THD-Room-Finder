@@ -23,7 +23,8 @@ loaded data for offline viewing. Cached data is not live; reconnect to refresh.
    ([ADR 0006](../architecture/adr/0006-android-self-update.md)). Most
    releases arrive silently and are used from the next start; a release that
    changes the native app shows **Update available**, which opens the
-   [install page](https://arudaev.github.io/THD-Room-Finder/#get) to download
+   [install page](https://thd-room-finder.vercel.app/about/#get) (in German at
+   `/about/de/`) to download
    the new APK and install it over the old one.
    Older versions: install the newer APK over the old one once.
 4. Prefer store-style updates? [Obtainium](https://github.com/ImranR98/Obtainium)

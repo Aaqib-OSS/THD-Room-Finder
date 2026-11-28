@@ -16,7 +16,11 @@ import { useFocusSession } from '../focus/FocusSessionContext';
  * which opens the install page; it waits while a focus session runs, and
  * Later hides it for three days. Does nothing on the web.
  */
-export const INSTALL_PAGE = 'https://arudaev.github.io/THD-Room-Finder/#get';
+// The install section of the about page on the app host, in the reader's
+// language. Not GitHub Pages: Android below 7.1.1 does not trust its
+// certificate, and the app runs from Android 5.1 (#263).
+export const installPage = (locale: 'en' | 'de') =>
+  `https://thd-room-finder.vercel.app/about/${locale === 'de' ? 'de/' : '?lang=en'}#get`;
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
 const SNOOZE_KEY = 'thd-update-snoozed';
@@ -66,7 +70,7 @@ function writeSnooze(value: string) {
 }
 
 export function AppUpdates() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const wide = useWideLayout();
   const focus = useFocusSession();
   const [offer, setOffer] = useState<UpdateManifest | null>(null);
@@ -92,7 +96,7 @@ export function AppUpdates() {
     setOffer(null);
   };
   const update = () => {
-    window.open(INSTALL_PAGE, '_blank');
+    window.open(installPage(locale), '_blank');
     setOffer(null);
   };
   const title = t('Update available', 'Update verfügbar');

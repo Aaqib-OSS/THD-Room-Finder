@@ -63,7 +63,7 @@ flowchart LR
 4. `release.yml` builds and publishes. It fails rather than publishing an
    unsigned APK. A tag can be rebuilt with *Run workflow* and the tag name.
 5. Replace the generated notes with the ones drafted in the release PR.
-6. Bring the [landing page](https://arudaev.github.io/THD-Room-Finder/) up
+6. Bring the [landing page](https://thd-room-finder.vercel.app/about/) (`website/`) up
    to date in a `docs(website)` PR: copy, FAQ and screenshots for anything
    students now see differently. The APK buttons read the latest version
    on their own.

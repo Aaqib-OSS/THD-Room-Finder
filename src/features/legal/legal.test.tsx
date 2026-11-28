@@ -81,7 +81,13 @@ describe('about, privacy and imprint', () => {
     await render(<LegalScreen operator={someone} />);
     expect(container.textContent).toContain('Help, ideas, contributing');
     expect(container.querySelector('a[href="https://example.org/repo#contributing"]')).not.toBeNull();
-    expect(container.querySelector('a[href="https://example.org/site/"]')?.textContent).toBe('example.org/site');
+    expect(container.querySelector('a[href="https://example.org/site/?lang=en"]')?.textContent).toBe('example.org/site');
+  });
+
+  it('links the German website when the language is German', async () => {
+    localStorage.setItem('thd_locale', 'de');
+    await render(<LegalScreen operator={someone} />);
+    expect(container.querySelector('a[href="https://example.org/site/de/"]')?.textContent).toBe('example.org/site/de');
   });
 
   it("carries the copyright line with the licence's conditions", async () => {

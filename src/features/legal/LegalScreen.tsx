@@ -4,7 +4,7 @@ import { AppBar } from '../../components';
 import { focusServiceConfigured } from '../../data/supabaseClient';
 import { useI18n } from '../../i18n';
 import { Page } from '../shared/ui';
-import { OPERATOR } from './operator';
+import { OPERATOR, shortUrl, websiteIn } from './operator';
 import type { Operator } from './operator';
 
 /**
@@ -59,7 +59,8 @@ export function LegalScreen({ operator = OPERATOR, signIn = focusServiceConfigur
   signIn?: boolean;
 }) {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const website = websiteIn(operator.website, locale);
 
   return (
     <>
@@ -110,8 +111,8 @@ export function LegalScreen({ operator = OPERATOR, signIn = focusServiceConfigur
           </P>
           <P>
             {t('Website: ', 'Website: ')}
-            <a href={operator.website} target="_blank" rel="noreferrer" style={link}>
-              {operator.website.replace('https://', '').replace(/\/$/, '')}
+            <a href={website} target="_blank" rel="noreferrer" style={link}>
+              {shortUrl(website)}
             </a>
           </P>
         </Section>

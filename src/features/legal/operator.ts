@@ -27,6 +27,22 @@ export const OPERATOR: Operator = {
   email: 'alex.rudaev@outlook.com',
   repository: 'https://github.com/arudaev/THD-Room-Finder',
   contributing: 'https://github.com/arudaev/THD-Room-Finder#contributing',
-  website: 'https://arudaev.github.io/THD-Room-Finder/',
+  // The about page on the app host, not GitHub Pages: Android below 7.1.1
+  // cannot load github.io, and the app runs from Android 5.1 (#263).
+  website: 'https://thd-room-finder.vercel.app/about/',
   since: 2026,
 };
+
+/**
+ * The website in the reader's language (#263): German lives at de/; English
+ * carries ?lang=en, so a German browser does not move someone who chose
+ * English in the app.
+ */
+export function websiteIn(website: string, locale: 'en' | 'de'): string {
+  const base = website.replace(/\/?$/, '/');
+  return locale === 'de' ? `${base}de/` : `${base}?lang=en`;
+}
+
+/** A link's address as text: no scheme, query or trailing slash. */
+export const shortUrl = (url: string): string =>
+  url.replace('https://', '').replace(/[?#].*$/, '').replace(/\/$/, '');

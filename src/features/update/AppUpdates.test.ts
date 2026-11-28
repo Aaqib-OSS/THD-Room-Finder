@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseManifest, RELEASE_DOWNLOADS } from '../../domain/appUpdate';
 import type { UpdatePlan } from '../../domain/appUpdate';
 import type { AppUpdater } from '../../data/appUpdater';
-import { checkForUpdate, shouldAsk } from './AppUpdates';
+import { checkForUpdate, installPage, shouldAsk } from './AppUpdates';
 
 const manifest = parseManifest({
   schema: 1,
@@ -35,6 +35,11 @@ let clock = 0;
 const later = () => (clock += 100 * HOUR);
 
 describe('app updates', () => {
+  it('opens the install section on the app host, in the reader language', () => {
+    expect(installPage('en')).toBe('https://thd-room-finder.vercel.app/about/?lang=en#get');
+    expect(installPage('de')).toBe('https://thd-room-finder.vercel.app/about/de/#get');
+  });
+
   it('downloads a live update and then waits six hours before checking again', async () => {
     const { updater, calls } = fake({ kind: 'bundle', manifest });
     const t = later();
