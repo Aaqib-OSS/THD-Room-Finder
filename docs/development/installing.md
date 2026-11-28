@@ -15,6 +15,12 @@ loaded data for offline viewing. Cached data is not live; reconnect to refresh.
 
 ## Android APK
 
+Needs Android 5.1 or newer (`minSdkVersion` 22). On an older device the
+landing page replaces the APK buttons with a note naming the device's version
+([design](../architecture/design-site-language-and-android-check.md)); the
+note reads the minimum from a meta tag that a test keeps equal to
+`android/variables.gradle`.
+
 1. Download `thd-room-finder-X.Y.Z.apk` from the
    [latest release](https://github.com/arudaev/THD-Room-Finder/releases/latest).
 2. Open it and allow installation from your browser or file manager when
