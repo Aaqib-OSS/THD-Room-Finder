@@ -1,10 +1,10 @@
-// Serves the landing site (website/, also on GitHub Pages) at /about/ and
-// /about/de/ on the app host, from one source, so people and crawlers who land
-// there see the same page in either language (#252). GitHub Pages swaps the
-// language in the browser from data-de attributes; here each language is its
-// own static page that search engines can read.
-// Runs only in the Vercel build (`npm run build:web`): the Android app is
-// built with `npm run build` and never carries these files.
+// Builds the landing site (website/) as two static pages, English at the root
+// and German at de/, from one source (#252, #263):
+// - on the app host at /about/ and /about/de/ (`npm run build:web`, Vercel only:
+//   the Android app is built with `npm run build` and never carries these files);
+// - on GitHub Pages at /THD-Room-Finder/ and /THD-Room-Finder/de/
+//   (`node scripts/build/about.mjs --pages <out>`, run by the Pages workflow).
+// Both copies keep their canonical on the app host, so search engines index one.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,14 +21,19 @@ const SAME_IN_BOTH = new Set(['THD Room Finder', 'GitHub', 'Android', 'iPhone', 
 const parse = (html) => new JSDOM(html).window.document;
 const serialize = (doc) => `<!DOCTYPE html>\n${doc.documentElement.outerHTML}\n`;
 
-/** The language switch becomes a plain link to the other page. */
+/**
+ * The language switch becomes a plain, relative link to the other page, so the
+ * same output works under /about/ and under /THD-Room-Finder/. The way back to
+ * English carries ?lang=en, which wins over a browser language even when the
+ * visitor's storage is blocked (assets/lang.js).
+ */
 function linkLanguage(doc, to) {
   const button = doc.getElementById('lang');
   if (!button) throw new Error('about: the language switch (#lang) is missing');
   const link = doc.createElement('a');
   link.id = 'lang';
   link.className = button.className;
-  link.href = to === 'de' ? '/about/de/' : '/about/';
+  link.href = to === 'de' ? 'de/' : '../?lang=en';
   link.hreflang = to;
   link.lang = to;
   link.setAttribute('aria-label', to === 'de' ? 'Auf Deutsch lesen' : 'Read in English');
@@ -36,9 +41,13 @@ function linkLanguage(doc, to) {
   button.replaceWith(link);
 }
 
-/** The logo and every "Open app" link open the app in the page's language. */
-function linkApp(doc, lang) {
-  const app = `/?lang=${lang}`;
+/**
+ * The logo and every "Open app" link open the app in the page's language. On the
+ * app host `app` is "/", so previews open their own deployment; on GitHub Pages
+ * it is the app's full address.
+ */
+function linkApp(doc, lang, base) {
+  const app = `${base}?lang=${lang}`;
   for (const link of doc.querySelectorAll(`a[href="${APP}"]`)) link.href = app;
   const brand = doc.querySelector('a.brand');
   if (!brand) throw new Error('about: the logo link (a.brand) is missing');
@@ -68,16 +77,29 @@ export function missingGerman(html) {
   return missing;
 }
 
-/** The English page at /about/: the source with a link to the German page. */
-export function englishPage(html) {
+/** One og:locale for the page's language and an alternate for the other. */
+function setLocale(doc, lang) {
+  for (const old of doc.querySelectorAll('meta[property^="og:locale"]')) old.remove();
+  const own = doc.createElement('meta');
+  own.setAttribute('property', 'og:locale');
+  own.setAttribute('content', lang === 'de' ? 'de_DE' : 'en_US');
+  const other = doc.createElement('meta');
+  other.setAttribute('property', 'og:locale:alternate');
+  other.setAttribute('content', lang === 'de' ? 'en_US' : 'de_DE');
+  doc.querySelector('meta[property="og:url"]').after(own, other);
+}
+
+/** The English page: the source with a link to the German page. */
+export function englishPage(html, { app = '/' } = {}) {
   const doc = parse(html);
+  setLocale(doc, 'en');
   linkLanguage(doc, 'de');
-  linkApp(doc, 'en');
+  linkApp(doc, 'en', app);
   return serialize(doc);
 }
 
 /** The German page at /about/de/, built from the source's data-de text. */
-export function germanPage(html) {
+export function germanPage(html, { app = '/' } = {}) {
   const missing = missingGerman(html);
   if (missing.length) throw new Error(`about: German text missing:\n  ${missing.join('\n  ')}`);
   const doc = parse(html);
@@ -88,12 +110,9 @@ export function germanPage(html) {
   for (const el of doc.querySelectorAll('[data-de-content]')) el.setAttribute('content', el.getAttribute('data-de-content'));
   doc.querySelector('link[rel="canonical"]').href = `${ABOUT}de/`;
   doc.querySelector('meta[property="og:url"]').setAttribute('content', `${ABOUT}de/`);
-  const locale = doc.createElement('meta');
-  locale.setAttribute('property', 'og:locale');
-  locale.setAttribute('content', 'de_DE');
-  doc.querySelector('meta[property="og:url"]').after(locale);
+  setLocale(doc, 'de');
   linkLanguage(doc, 'en');
-  linkApp(doc, 'de');
+  linkApp(doc, 'de', app);
 
   // The FAQ markup follows the German FAQ.
   for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
@@ -118,21 +137,32 @@ export function germanPage(html) {
   return serialize(doc);
 }
 
-/** Builds /about/ and /about/de/ from `website` into `out`. */
-export function buildAbout(website, out) {
+/** Builds the English page and de/ from `website` into `out`. */
+export function buildAbout(website, out, { app = '/' } = {}) {
   const html = readFileSync(join(website, 'index.html'), 'utf8');
-  const de = germanPage(html);
+  const de = germanPage(html, { app });
   mkdirSync(join(out, 'de'), { recursive: true });
   cpSync(website, out, {
     recursive: true,
     filter: (src) => !SKIP.has(src.split(/[\\/]/).pop()),
   });
-  writeFileSync(join(out, 'index.html'), englishPage(html));
+  writeFileSync(join(out, 'index.html'), englishPage(html, { app }));
   writeFileSync(join(out, 'de', 'index.html'), de);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const root = join(fileURLToPath(import.meta.url), '../../..');
+  const pages = process.argv.indexOf('--pages');
+  if (pages !== -1) {
+    const out = process.argv[pages + 1];
+    if (!out) {
+      console.error('about: --pages needs an output folder');
+      process.exit(1);
+    }
+    buildAbout(join(root, 'website'), out, { app: APP });
+    console.log(`about: GitHub Pages site built into ${out} and ${join(out, 'de')}`);
+    process.exit(0);
+  }
   const dist = join(root, 'dist');
   if (!existsSync(join(dist, 'index.html'))) {
     console.error('about: dist/ is missing; run the app build first');

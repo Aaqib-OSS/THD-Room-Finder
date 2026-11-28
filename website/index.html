@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- First, before anything paints: German browsers move to de/ (#263). -->
+  <script src="assets/lang.js"></script>
   <title data-de="THD Room Finder: freie Räume an der TH Deggendorf, live">THD Room Finder: free rooms at TH Deggendorf, live</title>
   <meta name="description" content="Every free teaching room at TH Deggendorf right now, and how long it stays free. Study there or at home, alone or with friends. Free, no account needed." data-de-content="Jeder freie Lehrraum der TH Deggendorf, jetzt gerade, und wie lange er frei bleibt. Lern dort oder zu Hause, allein oder mit Freunden. Kostenlos, ohne Konto.">
   <link rel="canonical" href="https://thd-room-finder.vercel.app/about/">
@@ -697,37 +699,6 @@
 
 <script>
 (() => {
-  // EN/DE: each translatable element carries its German in data-de.
-  const nodes = [...document.querySelectorAll('[data-de]')];
-  nodes.forEach(n => { n.dataset.en = n.innerHTML; });
-  const labels = [...document.querySelectorAll('[data-de-label]')];
-  labels.forEach(n => { n.dataset.enLabel = n.getAttribute('aria-label'); });
-  const alts = [...document.querySelectorAll('[data-de-alt]')];
-  alts.forEach(n => { n.dataset.enAlt = n.alt; });
-  // On the app host the pages are built per language and #lang is a link.
-  const btn = document.getElementById('lang');
-  if (btn && btn.tagName === 'BUTTON') {
-  const set = (lang) => {
-    const de = lang === 'de';
-    document.documentElement.lang = lang;
-    nodes.forEach(n => { n.innerHTML = de ? n.dataset.de : n.dataset.en; });
-    labels.forEach(n => n.setAttribute('aria-label', de ? n.dataset.deLabel : n.dataset.enLabel));
-    alts.forEach(n => { n.alt = de ? n.dataset.deAlt : n.dataset.enAlt; });
-    btn.textContent = de ? 'EN' : 'DE';
-    btn.setAttribute('aria-label', de ? 'Read in English' : 'Auf Deutsch lesen');
-    // "Open app" opens the app in the language being read.
-    document.querySelectorAll('a[href^="https://thd-room-finder.vercel.app/"]').forEach((a) => {
-      const url = new URL(a.href);
-      if (url.pathname === '/') { url.searchParams.set('lang', lang); a.href = url.href; }
-    });
-    try { localStorage.setItem('thd_site_lang', lang); } catch {}
-  };
-  let saved = null;
-  try { saved = localStorage.getItem('thd_site_lang'); } catch {}
-  set(saved || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en'));
-  btn.addEventListener('click', () => set(document.documentElement.lang === 'de' ? 'en' : 'de'));
-  }
-
   // How it works: without a profile / with a study profile.
   document.querySelectorAll('.modes button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

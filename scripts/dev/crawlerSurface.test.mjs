@@ -85,7 +85,9 @@ describe('crawler front door', () => {
         const html = readFileSync(file, 'utf8');
         expect(html, lang).toContain(`<html lang="${lang}">`);
         expect(html, lang).toContain(`<link rel="canonical" href="${ABOUT}${lang === 'de' ? 'de/' : ''}">`);
-        expect(html, lang).toContain(`id="lang" class="icon-btn lang" href="${lang === 'de' ? '/about/' : '/about/de/'}"`);
+        expect(html, lang).toContain(`id="lang" class="icon-btn lang" href="${lang === 'de' ? '../?lang=en' : 'de/'}"`);
+        expect(html.split('property="og:locale"').length - 1, lang).toBe(1);
+        expect(html, lang).toContain(`<meta property="og:locale" content="${lang === 'de' ? 'de_DE' : 'en_US'}">`);
         // The logo and "Open app" open the app in the page's language.
         expect(html, lang).toContain(`<a class="brand" href="/?lang=${lang}">`);
         expect(html, lang).not.toContain(`href="${APP}"`);
@@ -96,6 +98,31 @@ describe('crawler front door', () => {
       }
       expect(readFileSync(pages.de, 'utf8')).toContain('"name": "Ist das eine offizielle App der THD?"');
       expect(existsSync(join(out, 'desktop.ini'))).toBe(false);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it('builds the same two pages for GitHub Pages, with German at de/ and the canonical on the app host', () => {
+    const out = mkdtempSync(join(tmpdir(), 'pages-'));
+    try {
+      buildAbout(join(root, 'website'), out, { app: APP });
+      for (const [lang, file] of Object.entries({ en: join(out, 'index.html'), de: join(out, 'de', 'index.html') })) {
+        const html = readFileSync(file, 'utf8');
+        expect(html, lang).toContain(`<html lang="${lang}">`);
+        // Pages is a mirror: canonical, og:url and hreflang stay on the app host.
+        expect(html, lang).toContain(`<link rel="canonical" href="${ABOUT}${lang === 'de' ? 'de/' : ''}">`);
+        expect(html, lang).toContain(`<meta property="og:url" content="${ABOUT}${lang === 'de' ? 'de/' : ''}">`);
+        expect(html, lang).toContain(`<link rel="alternate" hreflang="de" href="${ABOUT}de/">`);
+        expect(html, lang).toContain(`id="lang" class="icon-btn lang" href="${lang === 'de' ? '../?lang=en' : 'de/'}"`);
+        // "Open app" leaves github.io for the app itself.
+        expect(html, lang).toContain(`<a class="brand" href="${APP}?lang=${lang}">`);
+        expect(html, lang).not.toContain('href="/?lang=');
+        expect(html, lang).toContain(`src="${lang === 'de' ? '../' : ''}assets/lang.js"`);
+        for (const [, ref] of html.matchAll(/(?:src|srcset|href)="((?:\.\.\/)?(?:assets|icons)\/[^"]+)"/g)) {
+          expect(existsSync(join(dirname(file), ref)), `${lang} ${ref}`).toBe(true);
+        }
+      }
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
