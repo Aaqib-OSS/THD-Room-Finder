@@ -60,6 +60,7 @@ flowchart LR
 - [Overview](architecture/overview.md): layers, data flow, caching, routes
 - [THabella API](architecture/thabella-api.md)
 - [Focus service](architecture/focus-service.md): the Supabase contract for identities, sessions and room summaries
+- [Landing pages and old Android](architecture/design-site-language-and-android-check.md): German at /de/ on both sites, the Android check before the APK, the engine floor
 - [Decision records](architecture/adr/README.md): [0001 study presence](architecture/adr/0001-study-presence.md), [0002 focus lifecycle](architecture/adr/0002-focus-session-lifecycle.md), [0003 share links](architecture/adr/0003-focus-graph-share-links.md)
 - [Pilot verification](architecture/pilot-verification.md): operating limits and hosted activation checklist
 
