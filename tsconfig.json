@@ -21,9 +21,8 @@
     "verbatimModuleSyntax": false,
 
     "types": ["vite/client", "vite-plugin-pwa/client", "vitest/globals"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"]
