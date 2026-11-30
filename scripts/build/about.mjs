@@ -12,6 +12,8 @@ import { JSDOM } from 'jsdom';
 
 export const APP = 'https://thd-room-finder.vercel.app/';
 export const ABOUT = `${APP}about/`;
+/** The APK download route (#273): absolute in the source, so GitHub Pages reaches it. */
+export const DOWNLOAD = `${APP}api/download`;
 
 const SKIP = new Set(['desktop.ini', 'index.html']);
 
@@ -49,6 +51,8 @@ function linkLanguage(doc, to) {
 function linkApp(doc, lang, base) {
   const app = `${base}?lang=${lang}`;
   for (const link of doc.querySelectorAll(`a[href="${APP}"]`)) link.href = app;
+  // On the app host the download stays on the same deployment (previews too).
+  if (base === '/') for (const link of doc.querySelectorAll(`a[href="${DOWNLOAD}"]`)) link.href = '/api/download';
   const brand = doc.querySelector('a.brand');
   if (!brand) throw new Error('about: the logo link (a.brand) is missing');
   brand.href = app;

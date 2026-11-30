@@ -181,6 +181,32 @@ lookup may already have written.
   only GCM ciphers on TLS 1.2, and whether the stock browser on Android 4.4.0
   to 4.4.2 offers them is not known.
 
+### 4.3a Where the APK download comes from (#273)
+
+Found 30 November on Alex's phone: tapped on our pages, the APK download sat at
+100% for over two minutes in every browser; tapped on github.com it was
+instant, and on a laptop it took three seconds everywhere. The cause was not
+the browsers' safety checks (Chrome gives that check 7 seconds at most) but
+**Android App Links**: the GitHub app claims `github.com`, so a github.com link
+tapped on another site is handed to the GitHub app, which downloads it in its
+own in-app browser and stalls there. With the app's "Open supported links"
+switched off, the same tap was instant.
+
+So both APK buttons link `/api/download` (`api/download.js`). It reads the
+latest release's `update.json` and answers `302` to the APK's signed address on
+GitHub's file server (`release-assets.githubusercontent.com`), which no app
+claims. The signed address is valid for about five minutes, so it is looked up
+on every request and never cached. Only a redirect to `*.githubusercontent.com`
+is passed on; anything else (GitHub down, rate limit, a changed manifest) sends
+the visitor to the release page and logs a warning. It lives under `/api/`
+because every deployed service worker already lets `/api/` through to the
+network; a new path would have been answered by older cached app shells on the
+first tap. The 3.9 MB still come from GitHub; Vercel only answers the redirect.
+
+Lessons: measure where the time goes before fixing a timing symptom (the first
+explanation, the referring page's reputation, fit the story but not Chrome's
+7-second limit); and test on the phone with the apps people actually have.
+
 ### 4.4 The app on a too-old engine (#265)
 
 A small ES5 script in the app's `index.html`, between `#root` and the bundle,

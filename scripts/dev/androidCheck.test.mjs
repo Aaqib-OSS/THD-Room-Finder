@@ -136,12 +136,12 @@ describe('android check before the APK', () => {
       const v = await visit(UA.desktop, { touch });
       expect(v).toMatchObject({ apkVisible: 2, tooOld: 0, needs: 0, ok: 0 });
       expect(v.hero.label).toBe('Android app');
-      expect(v.hero).toMatchObject({ apk: true, target: '_blank' });
-      expect(v.hero.href).toContain('github.com/arudaev/THD-Room-Finder/releases');
+      // Our own route, never github.com, which the GitHub app claims (#273).
+      expect(v.hero).toMatchObject({ apk: true, target: null, href: 'https://thd-room-finder.vercel.app/api/download' });
     }
-    // With the release lookup, a computer keeps the direct APK link.
+    // The release lookup adds the version and leaves the link alone.
     const linked = await visit(UA.desktop, { releaseAfter: true });
-    expect(linked.hero).toMatchObject({ apk: true, href: 'https://example.org/app.apk', label: 'Android app v9' });
+    expect(linked.hero).toMatchObject({ apk: true, href: 'https://thd-room-finder.vercel.app/api/download', label: 'Android app v9' });
     // A real Mac reports no touch points.
     expect((await visit(UA.mac, { touch: 0 })).hero.label).toBe('Android app');
   });
