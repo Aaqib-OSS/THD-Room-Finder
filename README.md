@@ -33,8 +33,8 @@
 ## Get the App
 
 - **Use it now:** [thd-room-finder.vercel.app](https://thd-room-finder.vercel.app/) – no install needed, or "Add to Home Screen" for the PWA
-- **Android APK:** [latest release](https://github.com/arudaev/THD-Room-Finder/releases/latest) – sideload on Android 5.1+
-- **Landing page:** [arudaev.github.io/THD-Room-Finder](https://arudaev.github.io/THD-Room-Finder/)
+- **Android APK:** [download the latest](https://thd-room-finder.vercel.app/api/download) ([all releases](https://github.com/arudaev/THD-Room-Finder/releases)) – sideload on Android 5.1+
+- **Landing page:** [English](https://thd-room-finder.vercel.app/about/) · [Deutsch](https://thd-room-finder.vercel.app/about/de/), mirrored at [arudaev.github.io/THD-Room-Finder](https://arudaev.github.io/THD-Room-Finder/) and [/de/](https://arudaev.github.io/THD-Room-Finder/de/)
 
 ---
 

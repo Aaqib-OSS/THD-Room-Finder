@@ -29,10 +29,24 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The same builder as /about/ on the app host: English at the root,
+      # German at de/ (#263).
+      - name: Build the landing site
+        run: |
+          node scripts/build/about.mjs --pages _site
+          test -f _site/index.html && test -f _site/de/index.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './website'
+          path: './_site'
 
       - name: Deploy to GitHub Pages
         id: deployment

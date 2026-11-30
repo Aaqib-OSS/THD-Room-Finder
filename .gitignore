@@ -51,3 +51,6 @@ __pycache__/
 crash-logs/
 npm-debug.log*
 *.log
+
+# GitHub Pages build output (scripts/build/about.mjs --pages _site)
+_site/

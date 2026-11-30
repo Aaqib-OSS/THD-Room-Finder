@@ -181,7 +181,7 @@ describe('Settings', () => {
     const github = container.querySelector<HTMLAnchorElement>('a[href="https://github.com/arudaev/THD-Room-Finder#contributing"]');
     expect(github?.textContent).toContain('Help, ideas, contributing');
     expect(github?.target).toBe('_blank');
-    expect(container.querySelector('a[href="https://arudaev.github.io/THD-Room-Finder/"]')?.textContent).toContain('Website');
+    expect(container.querySelector('a[href="https://thd-room-finder.vercel.app/about/?lang=en"]')?.textContent).toContain('Website');
     expect(container.querySelector('a[href="/profile/about"]')?.textContent).toContain('About and privacy');
   });
 

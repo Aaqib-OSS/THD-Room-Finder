@@ -21,7 +21,7 @@ import { useTheme } from '../../lib/theme';
 import { useMapPrefs } from '../../lib/mapPrefs';
 import { useI18n } from '../../i18n';
 import { Page } from '../shared/ui';
-import { OPERATOR } from '../legal/operator';
+import { OPERATOR, shortUrl, websiteIn } from '../legal/operator';
 
 /**
  * Settings behind the Profile gear (D2): a plain grouped list, one setting per
@@ -540,7 +540,8 @@ function FocusGroup() {
  * stores. Under it, the version, small.
  */
 function AboutGroup() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const website = websiteIn(OPERATOR.website, locale);
   return (
     <>
       <SettingsGroup title={t('About', 'Über die App')}>
@@ -560,8 +561,8 @@ function AboutGroup() {
         <LinkRow
           icon={<IconGlobe />}
           label={t('Website', 'Website')}
-          sub={OPERATOR.website.replace('https://', '').replace(/\/$/, '')}
-          href={OPERATOR.website}
+          sub={shortUrl(website)}
+          href={website}
           divider
         />
       </SettingsGroup>

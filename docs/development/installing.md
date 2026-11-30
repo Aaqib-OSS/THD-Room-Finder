@@ -15,7 +15,15 @@ loaded data for offline viewing. Cached data is not live; reconnect to refresh.
 
 ## Android APK
 
-1. Download `thd-room-finder-X.Y.Z.apk` from the
+Needs Android 5.1 or newer (`minSdkVersion` 22). On an older device the
+landing page replaces the APK buttons with a note naming the device's version
+([design](../architecture/design-site-language-and-android-check.md)); the
+note reads the minimum from a meta tag that a test keeps equal to
+`android/variables.gradle`.
+
+1. Download `thd-room-finder-X.Y.Z.apk` from
+   <https://thd-room-finder.vercel.app/api/download> (always the latest; it
+   goes straight to GitHub's file server) or the
    [latest release](https://github.com/arudaev/THD-Room-Finder/releases/latest).
 2. Open it and allow installation from your browser or file manager when
    Android asks.
@@ -23,7 +31,8 @@ loaded data for offline viewing. Cached data is not live; reconnect to refresh.
    ([ADR 0006](../architecture/adr/0006-android-self-update.md)). Most
    releases arrive silently and are used from the next start; a release that
    changes the native app shows **Update available**, which opens the
-   [install page](https://arudaev.github.io/THD-Room-Finder/#get) to download
+   [install page](https://thd-room-finder.vercel.app/about/#get) (in German at
+   `/about/de/`) to download
    the new APK and install it over the old one.
    Older versions: install the newer APK over the old one once.
 4. Prefer store-style updates? [Obtainium](https://github.com/ImranR98/Obtainium)

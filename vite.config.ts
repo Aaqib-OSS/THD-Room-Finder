@@ -57,6 +57,12 @@ function devThabellaApi(): Plugin {
 export default defineConfig({
   // Vercel sets VERCEL_ENV at build time. Previews (never production) route
   // the /dev/focus component gallery so designs can be reviewed on a phone.
+  build: {
+    // Pin the engine floor (#265): Vite's default (Chrome 107) lets new syntax
+    // in on any dependency bump. Chrome 85 is what index.html's engine check
+    // probes for; the other targets are Vite's defaults.
+    target: ['chrome85', 'edge85', 'firefox104', 'safari16'],
+  },
   define: {
     __DEV_GALLERY__: JSON.stringify(process.env.VERCEL_ENV === 'preview'),
     // The Android app compares both with a release's update.json (#113).

@@ -84,6 +84,38 @@
     </noscript>
     <!-- Plain links for crawlers that read the HTML without running it; React replaces them. -->
     <div id="root"><p style="margin: 0; padding: 16px; font: 14px/1.5 system-ui, sans-serif"><a href="/about/">About THD Room Finder</a> · <a href="/about/de/">Über THD Room Finder</a></p></div>
+    <!--
+      Too old for the app (#265): a browser or Android WebView that cannot run
+      the bundle gets one sentence instead of a blank page. It probes the
+      newest syntax the bundle may use: build.target in vite.config.ts pins it
+      at Chrome 85 (??=). A browser
+      that fails it cannot parse the bundle either, so nothing replaces the
+      message. Plain ES5. A future CSP without 'unsafe-eval' breaks the probe.
+    -->
+    <script id="engine-check">
+      (function () {
+        var ok = 'noModule' in document.createElement('script');
+        if (ok) {
+          try {
+            new Function('var a = {}; a.b ??= 1; return a?.b; class C { x = 1 }');
+          } catch (e) {
+            ok = false;
+          }
+        }
+        if (ok) return;
+        var saved = null;
+        try {
+          saved = localStorage.getItem('thd_locale');
+        } catch (e) {}
+        var de = saved ? saved === 'de' : /^de/i.test(navigator.language || '');
+        document.getElementById('root').innerHTML =
+          '<p style="margin: 0; padding: 24px 16px; font: 17px/1.6 sans-serif">' +
+          (de
+            ? 'THD Room Finder braucht einen neueren Browser als diesen. Aktualisiere Chrome oder Android System WebView im Play Store, oder öffne die App auf einem neueren Handy oder einem Laptop.'
+            : 'THD Room Finder needs a newer browser than this one. Update Chrome or Android System WebView from the Play Store, or open the app on a newer phone or a laptop.') +
+          '</p>';
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

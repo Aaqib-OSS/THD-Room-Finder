@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- First, before anything paints: German browsers move to de/ (#263). -->
+  <script src="assets/lang.js"></script>
+  <!-- The app's minSdkVersion (android/variables.gradle); a test keeps them equal. -->
+  <meta name="android-min-sdk" content="22">
+  <script src="assets/android-check.js" defer></script>
   <title data-de="THD Room Finder: freie Räume an der TH Deggendorf, live">THD Room Finder: free rooms at TH Deggendorf, live</title>
   <meta name="description" content="Every free teaching room at TH Deggendorf right now, and how long it stays free. Study there or at home, alone or with friends. Free, no account needed." data-de-content="Jeder freie Lehrraum der TH Deggendorf, jetzt gerade, und wie lange er frei bleibt. Lern dort oder zu Hause, allein oder mit Freunden. Kostenlos, ohne Konto.">
   <link rel="canonical" href="https://thd-room-finder.vercel.app/about/">
@@ -105,6 +110,8 @@
     .btn.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
     .btn.small { min-height: 40px; padding: 0 18px; font-size: 14px; }
     .ver { opacity: .7; font-size: 13px; }
+    .btn [hidden] { display: none; } /* belt and braces: [hidden] on inline SVG is not covered by every browser's built-in rule */
+    #iphone { scroll-margin-top: 80px; } /* clear the sticky bar */
 
     /* Hero */
     .hero { position: relative; min-height: min(760px, calc(100svh - 64px)); display: flex; align-items: center; overflow: hidden; }
@@ -189,7 +196,9 @@
 
     /* Real components on a soft stage */
     .art { border-radius: var(--radius-xl); padding: 28px 20px; display: flex; justify-content: center; background: linear-gradient(160deg, var(--md-focus-container), color-mix(in srgb, var(--md-focus-container) 30%, var(--md-bg))); }
-    .art img { width: 100%; max-width: 360px; }
+    /* The picture takes the width, so the lazy image reserves its height before it loads (#271). */
+    .art picture { display: block; width: 100%; max-width: 360px; }
+    .art img { display: block; width: 100%; height: auto; }
 
     /* Privacy */
     .privacy { background: var(--md-surface); }
@@ -222,6 +231,9 @@
     footer a { color: var(--md-on-surface-variant); }
     footer .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .fine { font-size: 12px; margin-top: 6px; opacity: .85; max-width: 520px; }
+    /* The note an old Android sees instead of the APK buttons (#264): easy to read. */
+    .fine.apk-too-old { font-size: 14px; opacity: 1; }
+    .ctas ~ .fine.apk-too-old, .ctas ~ .fine.apk-ok, .ctas ~ .fine.apk-needs { margin: -8px 0 16px; }
 
     @media (max-width: 960px) {
       .bar nav { display: none; }
@@ -395,15 +407,21 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             <span data-de="Im Browser öffnen">Open in browser</span>
           </a>
-          <a class="btn tonal apk" href="https://github.com/arudaev/THD-Room-Finder/releases/latest" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 00-.83.22l-1.88 3.24a11.43 11.43 0 00-8.94 0L5.65 5.67a.643.643 0 00-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
-            <span data-de="Android-App">Android app</span><span class="ver"></span>
+          <a class="btn tonal apk hero-apk" href="https://thd-room-finder.vercel.app/api/download">
+            <svg class="android-face" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 00-.83.22l-1.88 3.24a11.43 11.43 0 00-8.94 0L5.65 5.67a.643.643 0 00-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+            <span class="android-face" data-de="Android-App">Android app</span><span class="ver"></span>
+            <!-- iPhone and iPad (#271): the button leads to the Home Screen steps instead. -->
+            <svg class="apple-face" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+            <span class="apple-face" hidden data-de="Zum Home-Bildschirm">Add to Home Screen</span>
           </a>
         </div>
+        <p class="fine apk-too-old" hidden data-de="Dein Android <span class=&quot;android-ver&quot;></span> ist zu alt für die App, sie braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer. Ein neueres Handy oder ein Laptop mit der Web-App geht.">Your Android <span class="android-ver"></span> is too old for the app, which needs Android <span class="android-min">5.1</span> or newer. A newer phone, or a laptop with the web app, will do.</p>
+        <p class="fine apk-ok" hidden data-de="Läuft auf diesem Gerät.">Works on this device.</p>
+        <p class="fine apk-needs" hidden data-de="Die Android-App braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer.">The Android app needs Android <span class="android-min">5.1</span> or newer.</p>
         <ul class="meta">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-de="Kostenlos und Open Source">Free and open source</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-de="Kein Konto nötig">No account needed</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><a href="#get" data-de="Auch fürs iPhone">Works on iPhone too</a></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><a href="#iphone" data-de="Auch fürs iPhone">Works on iPhone too</a></li>
         </ul>
       </div>
     </div>
@@ -637,12 +655,15 @@
           <h3 data-de="Im Browser">In the browser</h3><p data-de="Läuft auf Laptop und Handy, auch offline, sobald es einmal geladen ist.">Runs on laptops and phones, offline too once it has loaded.</p>
           <a class="btn filled small" href="https://thd-room-finder.vercel.app/" data-de="App öffnen">Open app</a></div>
         <div class="card"><span class="tile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 00-.83.22l-1.88 3.24a11.43 11.43 0 00-8.94 0L5.65 5.67a.643.643 0 00-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg></span>
-          <h3>Android</h3><p data-de="Die App mit Countdown auf dem Sperrbildschirm und Pausenklängen, auch bei gesperrtem Handy. Nach der ersten Installation aktualisiert sie sich selbst. Android 5.1 oder neuer; beim ersten Mal die Installation aus dem Browser erlauben.">The app with a lock-screen countdown and break sounds, even on a locked phone. It updates itself after the first install. Android 5.1 or newer; allow installing from your browser the first time.</p>
-          <a class="btn tonal small apk" href="https://github.com/arudaev/THD-Room-Finder/releases/latest" target="_blank" rel="noopener"><span data-de="APK herunterladen">Download APK</span><span class="ver"></span></a></div>
+          <h3>Android</h3><p class="apk-about" data-de="Die App mit Countdown auf dem Sperrbildschirm und Pausenklängen, auch bei gesperrtem Handy. Nach der ersten Installation aktualisiert sie sich selbst. Android <span class=&quot;android-min&quot;>5.1</span> oder neuer; beim ersten Mal die Installation aus dem Browser erlauben.">The app with a lock-screen countdown and break sounds, even on a locked phone. It updates itself after the first install. Android <span class="android-min">5.1</span> or newer; allow installing from your browser the first time.</p>
+          <a class="btn tonal small apk" href="https://thd-room-finder.vercel.app/api/download"><span data-de="APK herunterladen">Download APK</span><span class="ver"></span></a>
+          <p class="fine apk-too-old" hidden data-de="Dein Android <span class=&quot;android-ver&quot;></span> ist zu alt für die App, sie braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer. Ein neueres Handy oder ein Laptop mit der Web-App geht.">Your Android <span class="android-ver"></span> is too old for the app, which needs Android <span class="android-min">5.1</span> or newer. A newer phone, or a laptop with the web app, will do.</p>
+          <p class="fine apk-ok" hidden data-de="Läuft auf diesem Gerät.">Works on this device.</p>
+          <p class="fine apk-needs" hidden data-de="Die Android-App braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer.">The Android app needs Android <span class="android-min">5.1</span> or newer.</p></div>
         <div class="card" id="iphone"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
-          <h3>iPhone</h3>
+          <h3 data-de="iPhone und iPad">iPhone and iPad</h3>
           <ol>
-            <li data-de="Die App in Safari öffnen">Open the app in Safari</li>
+            <li data-de="<a href=&quot;https://thd-room-finder.vercel.app/&quot;>Die App</a> in Safari öffnen">Open <a href="https://thd-room-finder.vercel.app/">the app</a> in Safari</li>
             <li data-de="Auf „Teilen“ tippen">Tap Share</li>
             <li data-de="„Zum Home-Bildschirm“ wählen">Choose Add to Home Screen</li>
           </ol>
@@ -697,51 +718,19 @@
 
 <script>
 (() => {
-  // EN/DE: each translatable element carries its German in data-de.
-  const nodes = [...document.querySelectorAll('[data-de]')];
-  nodes.forEach(n => { n.dataset.en = n.innerHTML; });
-  const labels = [...document.querySelectorAll('[data-de-label]')];
-  labels.forEach(n => { n.dataset.enLabel = n.getAttribute('aria-label'); });
-  const alts = [...document.querySelectorAll('[data-de-alt]')];
-  alts.forEach(n => { n.dataset.enAlt = n.alt; });
-  // On the app host the pages are built per language and #lang is a link.
-  const btn = document.getElementById('lang');
-  if (btn && btn.tagName === 'BUTTON') {
-  const set = (lang) => {
-    const de = lang === 'de';
-    document.documentElement.lang = lang;
-    nodes.forEach(n => { n.innerHTML = de ? n.dataset.de : n.dataset.en; });
-    labels.forEach(n => n.setAttribute('aria-label', de ? n.dataset.deLabel : n.dataset.enLabel));
-    alts.forEach(n => { n.alt = de ? n.dataset.deAlt : n.dataset.enAlt; });
-    btn.textContent = de ? 'EN' : 'DE';
-    btn.setAttribute('aria-label', de ? 'Read in English' : 'Auf Deutsch lesen');
-    // "Open app" opens the app in the language being read.
-    document.querySelectorAll('a[href^="https://thd-room-finder.vercel.app/"]').forEach((a) => {
-      const url = new URL(a.href);
-      if (url.pathname === '/') { url.searchParams.set('lang', lang); a.href = url.href; }
-    });
-    try { localStorage.setItem('thd_site_lang', lang); } catch {}
-  };
-  let saved = null;
-  try { saved = localStorage.getItem('thd_site_lang'); } catch {}
-  set(saved || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en'));
-  btn.addEventListener('click', () => set(document.documentElement.lang === 'de' ? 'en' : 'de'));
-  }
-
   // How it works: without a profile / with a study profile.
   document.querySelectorAll('.modes button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('[data-steps]').forEach((el) => { el.hidden = el.dataset.steps !== b.dataset.mode; });
   }));
 
-  // Latest Android release: link the APK directly and show its version.
+  // Latest Android release: show its version. The buttons link /api/download,
+  // which goes straight to GitHub's file server, never via github.com (#273).
   fetch('https://api.github.com/repos/arudaev/THD-Room-Finder/releases/latest')
     .then(r => (r.ok ? r.json() : null))
     .then(d => {
       if (!d) return;
-      const apk = (d.assets || []).find(a => a.name.endsWith('.apk'));
       document.querySelectorAll('a.apk').forEach(a => {
-        if (apk) { a.href = apk.browser_download_url; a.removeAttribute('target'); }
         const v = a.querySelector('.ver');
         if (v && d.tag_name) v.textContent = ' ' + d.tag_name;
       });

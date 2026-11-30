@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ABOUT, APP, buildAbout, missingGerman } from '../build/about.mjs';
+import { ABOUT, APP, buildAbout, DOWNLOAD, missingGerman } from '../build/about.mjs';
 
 // Crawlers and AI agents get a front door (#252): the landing site served at
 // /about/ and /about/de/, plus robots.txt, sitemap.xml and llms.txt, are indexable; every
@@ -85,10 +85,15 @@ describe('crawler front door', () => {
         const html = readFileSync(file, 'utf8');
         expect(html, lang).toContain(`<html lang="${lang}">`);
         expect(html, lang).toContain(`<link rel="canonical" href="${ABOUT}${lang === 'de' ? 'de/' : ''}">`);
-        expect(html, lang).toContain(`id="lang" class="icon-btn lang" href="${lang === 'de' ? '/about/' : '/about/de/'}"`);
+        expect(html, lang).toContain(`id="lang" class="icon-btn lang" href="${lang === 'de' ? '../?lang=en' : 'de/'}"`);
+        expect(html.split('property="og:locale"').length - 1, lang).toBe(1);
+        expect(html, lang).toContain(`<meta property="og:locale" content="${lang === 'de' ? 'de_DE' : 'en_US'}">`);
         // The logo and "Open app" open the app in the page's language.
         expect(html, lang).toContain(`<a class="brand" href="/?lang=${lang}">`);
         expect(html, lang).not.toContain(`href="${APP}"`);
+        // The APK route stays on the deployment being viewed (#273).
+        expect(html.split('href="/api/download"').length - 1, lang).toBe(2);
+        expect(html, lang).not.toContain('releases/latest"');
         expect(html.split(`href="/?lang=${lang}"`).length - 1, lang).toBeGreaterThanOrEqual(4);
         for (const [, ref] of html.matchAll(/(?:src|srcset|href)="((?:\.\.\/)?(?:assets|icons)\/[^"]+)"/g)) {
           expect(existsSync(join(dirname(file), ref)), `${lang} ${ref}`).toBe(true);
@@ -99,6 +104,39 @@ describe('crawler front door', () => {
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
+  });
+
+  it('builds the same two pages for GitHub Pages, with German at de/ and the canonical on the app host', () => {
+    const out = mkdtempSync(join(tmpdir(), 'pages-'));
+    try {
+      buildAbout(join(root, 'website'), out, { app: APP });
+      for (const [lang, file] of Object.entries({ en: join(out, 'index.html'), de: join(out, 'de', 'index.html') })) {
+        const html = readFileSync(file, 'utf8');
+        expect(html, lang).toContain(`<html lang="${lang}">`);
+        // Pages is a mirror: canonical, og:url and hreflang stay on the app host.
+        expect(html, lang).toContain(`<link rel="canonical" href="${ABOUT}${lang === 'de' ? 'de/' : ''}">`);
+        expect(html, lang).toContain(`<meta property="og:url" content="${ABOUT}${lang === 'de' ? 'de/' : ''}">`);
+        expect(html, lang).toContain(`<link rel="alternate" hreflang="de" href="${ABOUT}de/">`);
+        expect(html, lang).toContain(`id="lang" class="icon-btn lang" href="${lang === 'de' ? '../?lang=en' : 'de/'}"`);
+        // "Open app" leaves github.io for the app itself.
+        expect(html, lang).toContain(`<a class="brand" href="${APP}?lang=${lang}">`);
+        expect(html, lang).not.toContain('href="/?lang=');
+        expect(html.split(`href="${DOWNLOAD}"`).length - 1, lang).toBe(2);
+        expect(html, lang).toContain(`src="${lang === 'de' ? '../' : ''}assets/lang.js"`);
+        for (const [, ref] of html.matchAll(/(?:src|srcset|href)="((?:\.\.\/)?(?:assets|icons)\/[^"]+)"/g)) {
+          expect(existsSync(join(dirname(file), ref)), `${lang} ${ref}`).toBe(true);
+        }
+      }
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the APK download route out of search and away from the cached app shell', () => {
+    expect(noindexed('/api/download')).toBe(true);
+    expect(crawlable('/api/download')).toBe(false);
+    // Every deployed service worker already lets /api/ through to the network.
+    expect(read('vite.config.ts')).toContain(String.raw`/^\/api\//`);
   });
 
   it('keeps crawlers off the THabella proxy but lets chat apps load preview images', () => {
