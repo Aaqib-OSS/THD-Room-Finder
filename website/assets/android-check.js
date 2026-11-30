@@ -8,8 +8,8 @@
 // - computers: unchanged (a wrong download there costs nothing).
 // Plain ES5 in its own script on purpose: the KitKat browser it exists for
 // cannot parse the page's main script. No network, nothing stored.
-// Firefox 128+ reports "Android 10" on any older Android, so a Firefox user on
-// 5.0 passes: rare, and it fails open.
+// Firefox 128+ reports "Android 10" on any older Android, so Firefox there is
+// treated as an unreadable version: the minimum is shown, nothing promised.
 (function (root) {
   // API level -> Android version (developer.android.com/tools/releases/platforms).
   var VERSIONS = {
@@ -34,6 +34,8 @@
     var have = androidVersion(ua);
     var need = androidVersion('Android ' + apiToVersion(minApi));
     if (!have || !need) return 'unknown';
+    // Firefox 128+ says "Android 10" on any older Android too: unreadable.
+    if (/Firefox\//.test(ua) && have.major === 10 && have.minor === 0) return 'unknown';
     if (have.major < need.major || (have.major === need.major && have.minor < need.minor)) return 'too-old';
     return 'ok';
   }

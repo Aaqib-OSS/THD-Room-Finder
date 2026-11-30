@@ -83,8 +83,9 @@ the web side does this for a sideloaded APK, so we check it ourselves.
   frozen value is always above our minimum. Old Chrome and the KitKat stock
   browser still report the real version (`Android 4.4.2`).
 - **Firefox 128 and newer also reports `Android 10`** on any Android below 10
-  (Firefox bug 1894429), and it ran on Android 5.0 until Firefox 143. So a Firefox user on 5.0 passes
-  the check and gets the APK. That fails open and is rare; we accept it.
+  (Firefox bug 1894429), and it ran on Android 5.0 until Firefox 143. So for
+  Firefox, `Android 10` is treated as an unreadable version: the page shows the
+  minimum and promises nothing.
 - **Client Hints** (`navigator.userAgentData`) are not used: Firefox has none,
   and Chrome's frozen value is already good enough.
 
@@ -154,7 +155,7 @@ changes the page quietly, and a wrong guess leaves the page as it is.
 | iPhone, iPad | `iPhone`/`iPad`/`iPod`, or `Macintosh` with more than one touch point (iPadOS asking for the desktop site) | The hero's second button reads **Add to Home Screen** and jumps to the iPhone card: three Safari steps, the first linking into the app, next to the card asking for help to bring it to the App Store |
 | Android at or above the minimum | Version ≥ 5.1, or a frozen `Android 10` | The APK buttons, plus "Works on this device." (no version named: Chrome always reports 10) |
 | Android below the minimum | Version < 5.1 | The APK buttons and the card's install text give way to a note: "Your Android 4.4 is too old for the app, which needs Android 5.1 or newer. A newer phone, or a laptop with the web app, will do." |
-| Android, version unreadable | e.g. Opera Mini | The APK button stays, with "The Android app needs Android 5.1 or newer." |
+| Android, version unreadable | e.g. Opera Mini, or Firefox (128+ always says Android 10) | The APK button stays, with "The Android app needs Android 5.1 or newer." |
 
 **Considered and dropped (30 November): a dialog on click** for computers,
 iPhones and old Android. No professional download page interrupts a platform

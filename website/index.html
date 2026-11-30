@@ -110,7 +110,7 @@
     .btn.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
     .btn.small { min-height: 40px; padding: 0 18px; font-size: 14px; }
     .ver { opacity: .7; font-size: 13px; }
-    .btn [hidden] { display: none; } /* inline SVG ignores [hidden] in some browsers */
+    .btn [hidden] { display: none; } /* belt and braces: [hidden] on inline SVG is not covered by every browser's built-in rule */
     #iphone { scroll-margin-top: 80px; } /* clear the sticky bar */
 
     /* Hero */
@@ -233,7 +233,7 @@
     .fine { font-size: 12px; margin-top: 6px; opacity: .85; max-width: 520px; }
     /* The note an old Android sees instead of the APK buttons (#264): easy to read. */
     .fine.apk-too-old { font-size: 14px; opacity: 1; }
-    .fine.apk-too-old, .fine.apk-ok, .fine.apk-needs { margin: -8px 0 16px; }
+    .ctas ~ .fine.apk-too-old, .ctas ~ .fine.apk-ok, .ctas ~ .fine.apk-needs { margin: -8px 0 16px; }
 
     @media (max-width: 960px) {
       .bar nav { display: none; }
@@ -421,7 +421,7 @@
         <ul class="meta">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-de="Kostenlos und Open Source">Free and open source</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-de="Kein Konto nötig">No account needed</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><a href="#get" data-de="Auch fürs iPhone">Works on iPhone too</a></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><a href="#iphone" data-de="Auch fürs iPhone">Works on iPhone too</a></li>
         </ul>
       </div>
     </div>
