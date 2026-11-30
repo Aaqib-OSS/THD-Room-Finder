@@ -110,6 +110,8 @@
     .btn.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
     .btn.small { min-height: 40px; padding: 0 18px; font-size: 14px; }
     .ver { opacity: .7; font-size: 13px; }
+    .btn [hidden] { display: none; } /* inline SVG ignores [hidden] in some browsers */
+    #iphone { scroll-margin-top: 80px; } /* clear the sticky bar */
 
     /* Hero */
     .hero { position: relative; min-height: min(760px, calc(100svh - 64px)); display: flex; align-items: center; overflow: hidden; }
@@ -194,7 +196,9 @@
 
     /* Real components on a soft stage */
     .art { border-radius: var(--radius-xl); padding: 28px 20px; display: flex; justify-content: center; background: linear-gradient(160deg, var(--md-focus-container), color-mix(in srgb, var(--md-focus-container) 30%, var(--md-bg))); }
-    .art img { width: 100%; max-width: 360px; }
+    /* The picture takes the width, so the lazy image reserves its height before it loads (#271). */
+    .art picture { display: block; width: 100%; max-width: 360px; }
+    .art img { display: block; width: 100%; height: auto; }
 
     /* Privacy */
     .privacy { background: var(--md-surface); }
@@ -229,6 +233,7 @@
     .fine { font-size: 12px; margin-top: 6px; opacity: .85; max-width: 520px; }
     /* The note an old Android sees instead of the APK buttons (#264): easy to read. */
     .fine.apk-too-old { font-size: 14px; opacity: 1; }
+    .fine.apk-too-old, .fine.apk-ok, .fine.apk-needs { margin: -8px 0 16px; }
 
     @media (max-width: 960px) {
       .bar nav { display: none; }
@@ -402,12 +407,16 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             <span data-de="Im Browser öffnen">Open in browser</span>
           </a>
-          <a class="btn tonal apk" href="https://github.com/arudaev/THD-Room-Finder/releases/latest" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 00-.83.22l-1.88 3.24a11.43 11.43 0 00-8.94 0L5.65 5.67a.643.643 0 00-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
-            <span data-de="Android-App">Android app</span><span class="ver"></span>
+          <a class="btn tonal apk hero-apk" href="https://github.com/arudaev/THD-Room-Finder/releases/latest" target="_blank" rel="noopener">
+            <svg class="android-face" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 00-.83.22l-1.88 3.24a11.43 11.43 0 00-8.94 0L5.65 5.67a.643.643 0 00-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+            <span class="android-face" data-de="Android-App">Android app</span><span class="ver"></span>
+            <!-- iPhone and iPad (#271): the button leads to the Home Screen steps instead. -->
+            <svg class="apple-face" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+            <span class="apple-face" hidden data-de="Zum Home-Bildschirm">Add to Home Screen</span>
           </a>
         </div>
         <p class="fine apk-too-old" hidden data-de="Dein Android <span class=&quot;android-ver&quot;></span> ist zu alt für die App, sie braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer. Ein neueres Handy oder ein Laptop mit der Web-App geht.">Your Android <span class="android-ver"></span> is too old for the app, which needs Android <span class="android-min">5.1</span> or newer. A newer phone, or a laptop with the web app, will do.</p>
+        <p class="fine apk-ok" hidden data-de="Läuft auf diesem Gerät.">Works on this device.</p>
         <p class="fine apk-needs" hidden data-de="Die Android-App braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer.">The Android app needs Android <span class="android-min">5.1</span> or newer.</p>
         <ul class="meta">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-de="Kostenlos und Open Source">Free and open source</span></li>
@@ -649,11 +658,12 @@
           <h3>Android</h3><p class="apk-about" data-de="Die App mit Countdown auf dem Sperrbildschirm und Pausenklängen, auch bei gesperrtem Handy. Nach der ersten Installation aktualisiert sie sich selbst. Android <span class=&quot;android-min&quot;>5.1</span> oder neuer; beim ersten Mal die Installation aus dem Browser erlauben.">The app with a lock-screen countdown and break sounds, even on a locked phone. It updates itself after the first install. Android <span class="android-min">5.1</span> or newer; allow installing from your browser the first time.</p>
           <a class="btn tonal small apk" href="https://github.com/arudaev/THD-Room-Finder/releases/latest" target="_blank" rel="noopener"><span data-de="APK herunterladen">Download APK</span><span class="ver"></span></a>
           <p class="fine apk-too-old" hidden data-de="Dein Android <span class=&quot;android-ver&quot;></span> ist zu alt für die App, sie braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer. Ein neueres Handy oder ein Laptop mit der Web-App geht.">Your Android <span class="android-ver"></span> is too old for the app, which needs Android <span class="android-min">5.1</span> or newer. A newer phone, or a laptop with the web app, will do.</p>
+          <p class="fine apk-ok" hidden data-de="Läuft auf diesem Gerät.">Works on this device.</p>
           <p class="fine apk-needs" hidden data-de="Die Android-App braucht Android <span class=&quot;android-min&quot;>5.1</span> oder neuer.">The Android app needs Android <span class="android-min">5.1</span> or newer.</p></div>
         <div class="card" id="iphone"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
-          <h3>iPhone</h3>
+          <h3 data-de="iPhone und iPad">iPhone and iPad</h3>
           <ol>
-            <li data-de="Die App in Safari öffnen">Open the app in Safari</li>
+            <li data-de="<a href=&quot;https://thd-room-finder.vercel.app/&quot;>Die App</a> in Safari öffnen">Open <a href="https://thd-room-finder.vercel.app/">the app</a> in Safari</li>
             <li data-de="Auf „Teilen“ tippen">Tap Share</li>
             <li data-de="„Zum Home-Bildschirm“ wählen">Choose Add to Home Screen</li>
           </ol>

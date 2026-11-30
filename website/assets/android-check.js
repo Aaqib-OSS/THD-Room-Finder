@@ -1,6 +1,11 @@
-// Before the APK download (#264): on an Android older than the app supports,
-// the APK buttons give way to a note naming the device's version and the
-// minimum, instead of a bare "app not installed" after the download.
+// Before the APK download (#264, #271), each device is told what works for it,
+// without a pop-up, and a wrong guess falls back to the page as it is:
+// - Android older than the app supports: the APK buttons give way to a note
+//   naming the device's version and the minimum;
+// - Android that can run it: "Works on this device." under the buttons;
+// - iPhone and iPad: the hero's second button leads to the Home Screen steps
+//   (#iphone) instead of an APK Safari cannot open;
+// - computers: unchanged (a wrong download there costs nothing).
 // Plain ES5 in its own script on purpose: the KitKat browser it exists for
 // cannot parse the page's main script. No network, nothing stored.
 // Firefox 128+ reports "Android 10" on any older Android, so a Firefox user on
@@ -33,8 +38,15 @@
     return 'ok';
   }
 
+  /** iPhone, iPod, iPad, or iPadOS asking for the desktop site (a "Mac" with touch). */
+  function isApple(ua, maxTouchPoints) {
+    ua = ua || '';
+    if (/iPhone|iPad|iPod/.test(ua)) return true;
+    return /Macintosh/.test(ua) && (maxTouchPoints || 0) > 1;
+  }
+
   if (typeof module === 'object' && module && module.exports) {
-    module.exports = { androidVersion: androidVersion, apiToVersion: apiToVersion, verdict: verdict };
+    module.exports = { androidVersion: androidVersion, apiToVersion: apiToVersion, verdict: verdict, isApple: isApple };
     return;
   }
 
@@ -43,7 +55,28 @@
     for (var i = 0; i < list.length; i++) fn(list[i]);
   }
 
+  function show(el) { el.removeAttribute('hidden'); el.style.display = ''; }
+  function hide(el) { el.style.display = 'none'; }
+
+  /** The hero's second button becomes "Add to Home Screen", whichever script ran first. */
+  function toHomeScreen() {
+    each('a.hero-apk', function (a) {
+      a.className = a.className.replace(/(^|\s)apk(?=\s|$)/, ' ').replace(/^\s+|\s+$/g, '');
+      a.setAttribute('href', '#iphone');
+      a.removeAttribute('target');
+      a.removeAttribute('rel');
+      each('a.hero-apk .android-face, a.hero-apk .ver', hide);
+      each('a.hero-apk .ver', function (v) { v.textContent = ''; });
+      each('a.hero-apk .apple-face', show);
+    });
+  }
+
   function run() {
+    var nav = root.navigator || {};
+    if (isApple(nav.userAgent, nav.maxTouchPoints)) {
+      toHomeScreen();
+      return;
+    }
     var meta = root.document.querySelector('meta[name="android-min-sdk"]');
     var minApi = meta ? parseInt(meta.getAttribute('content'), 10) : NaN;
     if (!apiToVersion(minApi)) return;
@@ -57,6 +90,8 @@
       each('.apk-too-old', function (el) { el.removeAttribute('hidden'); });
     } else if (result === 'unknown') {
       each('.apk-needs', function (el) { el.removeAttribute('hidden'); });
+    } else if (result === 'ok') {
+      each('.apk-ok', function (el) { el.removeAttribute('hidden'); });
     }
   }
 

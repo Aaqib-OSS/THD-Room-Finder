@@ -31,19 +31,38 @@ const UA = {
   samsung:
     'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36',
   operaMini: 'Opera/9.80 (Android; Opera Mini/36.2.2254/119.132; U; id) Presto/2.12.423 Version/12.16',
+  iphoneChrome:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+  ipad:
+    'Mozilla/5.0 (iPad; CPU OS 16_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1',
+  mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15',
   iphone:
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
   desktop:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 };
 
+/** What the page's release script does once the GitHub API answers. */
+function release(document) {
+  document.querySelectorAll('a.apk').forEach((a) => {
+    a.href = 'https://github.com/x/releases/download/v9/app.apk';
+    a.removeAttribute('target');
+    const v = a.querySelector('.ver');
+    if (v) v.textContent = ' v9';
+  });
+}
+
 /** Runs the script on the real landing page with a given User-Agent. */
-async function visit(ua) {
+async function visit(ua, { touch = 0, releaseFirst = false, releaseAfter = false } = {}) {
   const { window } = new JSDOM(page);
   if (window.document.readyState === 'loading') {
     await new Promise((done) => window.document.addEventListener('DOMContentLoaded', done));
   }
-  runInNewContext(source, { document: window.document, navigator: { userAgent: ua } });
+  if (releaseFirst) release(window.document);
+  runInNewContext(source, { document: window.document, navigator: { userAgent: ua, maxTouchPoints: touch } });
+  if (releaseAfter) release(window.document);
+  const hero = window.document.querySelector('a.hero-apk');
+  const visible = (el) => !el.hidden && el.style.display !== 'none';
   const shown = (sel) => [...window.document.querySelectorAll(sel)].filter((el) => !el.hidden).length;
   const apk = [...window.document.querySelectorAll('a.apk')];
   return {
@@ -51,6 +70,12 @@ async function visit(ua) {
     apkTotal: apk.length,
     tooOld: shown('.apk-too-old'),
     needs: shown('.apk-needs'),
+    ok: shown('.apk-ok'),
+    hero: {
+      href: hero.getAttribute('href'),
+      target: hero.getAttribute('target'),
+      label: [...hero.children].filter(visible).map((el) => el.textContent.trim()).filter(Boolean).join(' '),
+    },
     text: window.document.querySelector('.apk-too-old').textContent,
     aboutHidden: window.document.querySelector('.apk-about').style.display === 'none',
   };
@@ -96,9 +121,34 @@ describe('android check before the APK', () => {
     expect(await visit(UA.operaMini)).toMatchObject({ apkVisible: 2, tooOld: 0, needs: 2 });
   });
 
-  it('changes nothing on a supported device, an iPhone or a laptop', async () => {
-    for (const ua of [UA.lollipop51, UA.chromeFrozen, UA.iphone, UA.desktop]) {
-      expect(await visit(ua), ua).toMatchObject({ apkVisible: 2, tooOld: 0, needs: 0 });
+  it('says it works on an Android that can run it', async () => {
+    for (const ua of [UA.lollipop51, UA.chromeFrozen, UA.samsung]) {
+      expect(await visit(ua), ua).toMatchObject({ apkVisible: 2, tooOld: 0, needs: 0, ok: 2 });
+    }
+  });
+
+  it('changes nothing on a computer, touch screen or not', async () => {
+    for (const touch of [0, 10]) {
+      const v = await visit(UA.desktop, { touch });
+      expect(v).toMatchObject({ apkVisible: 2, tooOld: 0, needs: 0, ok: 0 });
+      expect(v.hero.label).toBe('Android app');
+    }
+    // A real Mac reports no touch points.
+    expect((await visit(UA.mac, { touch: 0 })).hero.label).toBe('Android app');
+  });
+
+  it('sends iPhone and iPad to the Home Screen steps instead of an APK', async () => {
+    for (const [ua, touch] of [[UA.iphone, 5], [UA.iphoneChrome, 5], [UA.ipad, 5], [UA.mac, 5]]) {
+      const v = await visit(ua, { touch });
+      expect(v.hero, ua).toEqual({ href: '#iphone', target: null, label: 'Add to Home Screen' });
+      expect(v.ok, ua).toBe(0);
+    }
+  });
+
+  it('keeps the Home Screen button whichever runs first, the swap or the release lookup', async () => {
+    for (const order of [{ releaseFirst: true }, { releaseAfter: true }]) {
+      const v = await visit(UA.iphone, { touch: 5, ...order });
+      expect(v.hero, JSON.stringify(order)).toEqual({ href: '#iphone', target: null, label: 'Add to Home Screen' });
     }
   });
 

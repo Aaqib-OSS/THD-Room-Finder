@@ -141,18 +141,34 @@ the web side does this for a sideloaded APK, so we check it ourselves.
   in German. Choices saved under the old Pages key `thd_site_lang` are not
   carried over.
 
-### 4.3 Android check before the APK (#264)
+### 4.3 What each device is told (#264, #271)
 
 `website/assets/android-check.js`, plain ES5 in its own script tag (the page's
 main script uses arrow functions and `fetch`, which the KitKat browser cannot
-parse, and one syntax error stops a whole script).
+parse, and one syntax error stops a whole script). No pop-ups: each case
+changes the page quietly, and a wrong guess leaves the page as it is.
 
-| Case | How we know | What the visitor sees |
+| Device | How we know | What the visitor sees |
 |---|---|---|
-| Not Android | No `Android` in the User-Agent | As before |
-| Android at or above the minimum | Version ≥ 5.1, or a frozen `Android 10` | As before |
+| Computer (Windows, Mac, Linux, ChromeOS, touch or not) | No Android, iPhone or iPad | As before: a wrong APK download costs about 10 MB and nothing else |
+| iPhone, iPad | `iPhone`/`iPad`/`iPod`, or `Macintosh` with more than one touch point (iPadOS asking for the desktop site) | The hero's second button reads **Add to Home Screen** and jumps to the iPhone card: three Safari steps, the first linking into the app, next to the card asking for help to bring it to the App Store |
+| Android at or above the minimum | Version ≥ 5.1, or a frozen `Android 10` | The APK buttons, plus "Works on this device." (no version named: Chrome always reports 10) |
 | Android below the minimum | Version < 5.1 | The APK buttons and the card's install text give way to a note: "Your Android 4.4 is too old for the app, which needs Android 5.1 or newer. A newer phone, or a laptop with the web app, will do." |
-| Android, version unreadable | e.g. Opera Mini | The APK button stays, with "Needs Android 5.1 or newer" next to it |
+| Android, version unreadable | e.g. Opera Mini | The APK button stays, with "The Android app needs Android 5.1 or newer." |
+
+**Considered and dropped (30 November): a dialog on click** for computers,
+iPhones and old Android. No professional download page interrupts a platform
+click (Telegram, WhatsApp, Bitwarden, Element and Organic Maps list every
+platform; Discord and Firefox adapt the buttons; Apple's banner and Google Play
+hide or grey out what cannot install). NN/g keeps modals for critical warnings
+and advises against jokes in error messages, a wrong guess would interrupt a
+real user, and the case it fixes on a computer is harmless. The iPhone was the
+one real dead end (Safari offers to save an APK it cannot open), and the page
+already had the answer for it. Full reasoning: the round's `direction.md`.
+
+The iPhone swap holds whichever script runs first: it takes the button out of
+`a.apk`, so the release lookup never points it at the APK, and clears what that
+lookup may already have written.
 
 - The minimum is a `<meta name="android-min-sdk">` tag. A test fails when it
   disagrees with `minSdkVersion` in `android/variables.gradle`.
