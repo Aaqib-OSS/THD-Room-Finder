@@ -60,8 +60,11 @@ describe('apk download route', () => {
   async function call(fetchImpl, method = 'GET') {
     vi.stubGlobal('fetch', fetchImpl);
     const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(code) { this.code = code; return this; }, end() { return this; } };
-    await handler({ method }, res);
-    vi.unstubAllGlobals();
+    try {
+      await handler({ method }, res);
+    } finally {
+      vi.unstubAllGlobals();
+    }
     return res;
   }
 

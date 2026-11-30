@@ -203,6 +203,13 @@ because every deployed service worker already lets `/api/` through to the
 network; a new path would have been answered by older cached app shells on the
 first tap. The 3.9 MB still come from GitHub; Vercel only answers the redirect.
 
+Known edges: the fallback is the github.com release page, so on a phone with
+the GitHub app it still opens there (a page, not a stalled download); a
+download paused and resumed after about five minutes fails, because the signed
+address has expired (tap the button again); and whether a tap from GitHub Pages
+on a phone with the Room Finder web app installed opens inside that app's
+window is untested.
+
 Lessons: measure where the time goes before fixing a timing symptom (the first
 explanation, the referring page's reputation, fit the story but not Chrome's
 7-second limit); and test on the phone with the apps people actually have.
