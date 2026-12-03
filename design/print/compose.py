@@ -119,7 +119,7 @@ COPY = {
 }
 FIX_DE = 'Jeder laut Stundenplan freie Lehrraum am Campus Deggendorf, und wie lange er frei bleibt.'
 FIX_EN = 'Every teaching room the timetable shows free on the Deggendorf campus, and for how long.'
-TAG = 'Studierendenprojekt, kein Angebot der THD  ·  Student project, not run by THD'
+TAG = 'Ein Studierendenprojekt  ·  A student project'
 
 def tag(base, d, xy, text, size):
     f = font(SEMI, size); x, y = xy
@@ -134,7 +134,7 @@ def roof_key(base, d, xy, size, right=False):
     x, y = xy; f = font(SEMI, size); sw = int(size * 1.05); gap = int(size * 0.5)
     items = [((0, 121, 107), 'viele frei · many free'), ((178, 223, 219), 'wenige · a few'), ((206, 208, 214), 'keine · none')]
     w = sum(sw + gap + d.textlength(t, font=f) + size * 1.3 for _, t in items) - size * 1.3 + size * 1.4
-    h = int(size * 1.9)
+    h = int(size * 1.7)                       # the tag's height, so the two pair up
     if right: x = int(x - w)
     ImageDraw.Draw(base).rounded_rectangle([x, y, x + w, y + h], radius=h // 2, fill=(255, 255, 255, 235))
     cx = x + size * 0.7
@@ -161,7 +161,7 @@ def poster(kind):
     card_h = QR + 100
     box_bottom = H - 210                      # footer at H-140 stays inside the 10 mm margin
     box_top = box_bottom - card_h
-    y = box_top - 70 - (int(44 * 1.7) + 34 + int(hsize * 1.1) + int(hsize * 0.72 * 1.15))
+    y = box_top - 70 - (int(40 * 1.7) + 34 + int(hsize * 1.1) + int(hsize * 0.72 * 1.15))
     # Calm the lower part so the text reads cleanly over the art.
     fade = Image.new('L', (1, H), 0)
     for yy in range(H):
@@ -170,13 +170,12 @@ def poster(kind):
     veil.putalpha(fade.resize((W, H)))
     base.alpha_composite(veil)
     d = ImageDraw.Draw(base)
-    y = tag(base, d, (M, y), TAG, 44) + 34
+    if kind == 'campus':   # the roof key shares the tag's row and ends on the right text margin
+        roof_key(base, d, (W - M, y), 40, right=True)
+    y = tag(base, d, (M, y), TAG, 40) + 34
     d = ImageDraw.Draw(base)
     y = text_block(d, (M, y), c['head_de'], hf, NAVY, W - 2 * M, 1.1)
     text_block(d, (M, y), c['head'], ef, MUTED, W - 2 * M, 1.15)
-    if kind == 'campus':   # the key reads first with the picture: top-right corner, inside the 10 mm margin
-        roof_key(base, d, (W - 130, 130), 40, right=True)
-        d = ImageDraw.Draw(base)
     box = (M - 30, box_top, W - M + 30, box_bottom)
     card(base, box, 70)
     d = ImageDraw.Draw(base)

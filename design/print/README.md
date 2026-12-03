@@ -18,11 +18,11 @@ stickers, and something to show the campus administration.
 - **Printed address:** `thd-room-finder.vercel.app`, the web app, for
   people who type instead of scanning.
 - **Text:** German first, then English. A tag above the headline says
-  "Studierendenprojekt, kein Angebot der THD · Student project, not run by
-  THD", and the footer names THabella, THD's public timetable, as the data
-  source. "Free" means free by the timetable, on the Deggendorf campus.
+  "Ein Studierendenprojekt · A student project", and the footer names
+  THabella, THD's public timetable, as the data source. "Free" means free
+  by the timetable, on the Deggendorf campus.
 - **Roof key (campus poster):** deep teal, mint and grey roofs stand for
-  many, a few and no free rooms; a key in the top-right corner says so.
+  many, a few and no free rooms; a key beside the tag says so.
   It illustrates the app; the poster shows no live data.
 - **Stickers:** square, without bleed; add 2–3 mm if the printer asks.
 
