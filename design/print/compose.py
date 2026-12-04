@@ -119,7 +119,7 @@ COPY = {
 }
 FIX_DE = 'Jeder laut Stundenplan freie Lehrraum am Campus Deggendorf, und wie lange er frei bleibt.'
 FIX_EN = 'Every teaching room the timetable shows free on the Deggendorf campus, and for how long.'
-TAG = 'Ein Studierendenprojekt  ·  A student project'
+TAG = 'Ein Studierendenprojekt'
 
 def tag(base, d, xy, text, size):
     f = font(SEMI, size); x, y = xy
